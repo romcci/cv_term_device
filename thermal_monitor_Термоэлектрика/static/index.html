@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thermal Monitor — профиль эксперимента</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Thermal Monitor</h1>
+      <div class="brand-line">ООО "ТЕРМОЭЛЕКТРИКА" 2026</div>
+      
+    </header>
+
+    <section class="grid top-grid">
+      <div class="card camera-card">
+        <div class="viewport-toolbar fixed-toolbar">
+          <div id="cameraStatus" class="toolbar-line">Камера: —</div>
+          <div id="dragStatus" class="save-status" data-kind="idle">Готово</div>
+        </div>
+        <div class="camera-stage">
+          <img id="cameraFeed" src="/stream.mjpg" alt="camera feed">
+          <div id="overlay" class="overlay"></div>
+        </div>
+      </div>
+
+      <div class="card side-card">
+        <h2>Нагрев / ESP32</h2>
+        <div class="controller-grid">
+          <div><span class="label">Соединение</span><span id="heaterConnected" class="value">—</span></div>
+          <div><span class="label">Порт</span><span id="heaterPort" class="value">—</span></div>
+          <div><span class="label">Режим</span><span id="heaterMode" class="value">—</span></div>
+          <div><span class="label">Средняя температура</span><span id="heaterTemp" class="value">—</span></div>
+          <div><span class="label">Установка</span><span id="heaterTarget" class="value">—</span></div>
+          <div><span class="label">Мощность</span><span id="heaterPower" class="value">—</span></div>
+          <div><span class="label">Термопара T1</span><span id="heaterOpen" class="value">—</span></div>
+          <div><span class="label">Термометр T2</span><span id="heaterOpen2" class="value">—</span></div>
+          <div><span class="label">Ошибка</span><span id="heaterFault" class="value">—</span></div>
+        </div>
+        <div class="controls wrap">
+          <button id="offBtn" class="danger">Выключить нагрев</button>
+          <button id="resetBtn" class="secondary">Сбросить FAULT</button>
+          <button id="reconnectBtn" class="secondary">Переподключить ESP32</button>
+          <button id="resetRoiBtn" class="secondary">Сбросить ROI в центр</button>
+        </div>
+        <div class="subtle">Температура в интерфейсе рассчитывается как среднее двух термодатчиков и округляется с шагом 0.25 °C.</div>
+        <pre id="controllerState" class="status-box compact"></pre>
+      </div>
+    </section>
+
+    <section class="grid split-grid">
+      <div class="card">
+        <h2>Параметры эксперимента</h2>
+        <div class="form-row"><label>Название</label><input id="experimentTitle" type="text" placeholder="Например: наклейка A / 30 мин"></div>
+        <div class="form-row"><label>Старт, °C</label><input id="startTempInput" type="number" min="30" max="150" step="1" value="30"></div>
+        <div class="form-row"><label>Финиш, °C</label><input id="endTempInput" type="number" min="30" max="150" step="1" value="150"></div>
+        <div class="form-row"><label>Длительность, мин</label><input id="durationInput" type="number" min="1" max="600" step="1" value="30"></div>
+        <div class="form-row"><label>Комментарий</label><input id="experimentNotes" type="text" placeholder="Опционально"></div>
+        <div class="controls wrap">
+          <button id="startExperimentBtn">Начать эксперимент</button>
+          <button id="stopExperimentBtn">Закончить эксперимент сейчас</button>
+          <button id="openReportBtn" class="secondary">Открыть отчёт</button>
+          <button id="clearDataBtn" class="secondary">Очистить графики и значения</button>
+          <button id="shutdownBtn" class="danger">Отключить систему</button>
+        </div>
+        <div class="subtle">В конце времени теста нагрев выключается автоматически, эксперимент закрывается и становится доступен отчёт.</div>
+        <pre id="experimentState" class="status-box"></pre>
+        <div id="reportActions" class="report-actions hidden">
+          <div class="subtle">Эксперимент сохранён. Можно открыть отчёт, распечатать его и выгрузить CSV.</div>
+          <div class="controls wrap">
+            <a id="reportLink" class="button-link secondary" target="_blank" href="#">Открыть отчёт</a>
+            <a id="eventsCsvLink" class="button-link secondary" href="#">CSV событий</a>
+            <a id="markerCsvLink" class="button-link secondary" href="#">CSV светлоты</a>
+            <a id="heaterCsvLink" class="button-link secondary" href="#">CSV нагрева</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Текущее состояние ROI</h2>
+        <table>
+          <thead><tr><th>Состояние</th><th>Метрика</th><th>Светлота L*</th><th>ROI</th><th>Последнее изменение</th></tr></thead>
+          <tbody id="markerBody"></tbody>
+        </table>
+        <div id="tgAlphaInfo" class="subtle chart-note">Участок потемнения: d[I]=—, d[T]=—, tg(a)=—</div>
+      </div>
+    </section>
+
+    <section class="grid lower-grid">
+      <div class="card">
+        <h2>Температура от времени</h2>
+        <canvas id="heaterChart" class="chart chart-large"></canvas>
+      </div>
+    </section>
+
+    <section class="grid split-grid">
+      <div class="card">
+        <h2>Светлота от времени</h2>
+        <canvas id="lightnessChart" class="chart chart-large"></canvas>
+      </div>
+      <div class="card">
+        <h2>Светлота от температуры I(T)</h2>
+        <canvas id="lightnessTempChart" class="chart chart-large"></canvas>
+      </div>
+    </section>
+
+    <section class="grid lower-grid">
+      <div class="card">
+        <h2>События</h2>
+        <div id="events" class="events"></div>
+      </div>
+    </section>
+  </div>
+  <script src="/static/charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

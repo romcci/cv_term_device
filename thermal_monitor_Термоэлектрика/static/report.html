@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отчёт эксперимента</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="report-page">
+  <div class="container report-container">
+    <header class="report-header">
+      <div>
+        <h1 id="reportTitle">Отчёт эксперимента</h1>
+        <div id="reportMeta" class="subtle"></div>
+        <div id="reportComment" class="subtle report-comment"></div>
+        <div class="brand-line">ООО "ТЕРМОЭЛЕКТРИКА" 2026</div>
+      </div>
+      <div class="controls wrap no-print">
+        <button id="printBtn">Печать</button>
+        <a id="eventsCsvLink" class="button-link secondary" href="#">CSV событий</a>
+        <a id="markerCsvLink" class="button-link secondary" href="#">CSV светлоты</a>
+        <a id="heaterCsvLink" class="button-link secondary" href="#">CSV нагрева</a>
+      </div>
+    </header>
+
+    <section class="grid lower-grid">
+      <div class="card">
+        <h2>Итоги эксперимента</h2>
+        <table><tbody id="summaryBody"></tbody></table>
+      </div>
+    </section>
+
+    <section class="grid lower-grid">
+      <div class="card">
+        <h2>Температура от времени</h2>
+        <canvas id="heaterChart" class="chart chart-large"></canvas>
+      </div>
+    </section>
+
+    <section class="grid split-grid">
+      <div class="card">
+        <h2>Светлота от времени</h2>
+        <canvas id="lightnessChart" class="chart chart-large"></canvas>
+      </div>
+      <div class="card">
+        <h2>Светлота от температуры I(T)</h2>
+        <canvas id="lightnessTempChart" class="chart chart-large"></canvas>
+      </div>
+    </section>
+
+    <section class="grid lower-grid">
+      <div class="card">
+        <h2>События</h2>
+        <table>
+          <thead><tr><th>Время</th><th>Событие</th><th>L*</th><th>Tср, °C</th></tr></thead>
+          <tbody id="eventsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="/static/charts.js"></script>
+  <script src="/static/report.js"></script>
+</body>
+</html>

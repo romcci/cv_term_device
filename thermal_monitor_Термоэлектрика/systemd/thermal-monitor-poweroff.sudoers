@@ -1,0 +1,1 @@
+neo ALL=(root) NOPASSWD: /usr/local/bin/thermal-monitor-poweroff

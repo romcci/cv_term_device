@@ -1,0 +1,38 @@
+{
+  "camera_index": 0,
+  "width": 1280,
+  "height": 720,
+  "fps": 15,
+  "crop_factor": 0.6,
+  "stable_frames": 3,
+  "jpeg_quality": 80,
+  "sample_interval_sec": 1.0,
+  "history_max_samples": 3600,
+  "marker": {
+    "id": "LABEL",
+    "roi": [
+      420,
+      260,
+      420,
+      140
+    ],
+    "light_l_ref": 210.0,
+    "dark_l_ref": 85.0,
+    "start_threshold": 0.26,
+    "black_threshold": 0.68,
+    "recover_threshold": 0.18,
+    "sensitivity_scale": 1.12,
+    "sensitivity_bias": 0.02,
+    "lightness_filter_alpha": 0.35
+  },
+  "heater": {
+    "serial_port": "/dev/ttyUSB0",
+    "baudrate": 115200,
+    "auto_target_default": 90,
+    "manual_power_default": 25
+  },
+  "watchdog": {
+    "camera_stale_timeout_sec": 15,
+    "exit_on_stale_camera": true
+  }
+}
